@@ -20,3 +20,9 @@ Welcome to the neogeosdk wiki!
 | void  fixtext_out(uint16_t, uint16_t,char *,short)                    | Text out on fix area                                    |
 | void setBIOSMESSBusy(void)                                            |  Set BIOSMESS flag busy                                 |
 | void setBIOSMESSReady(void)                                           |  Set BIOSMESS flag ready                                |
+|                                            |                                 |
+|                                            |                                 |
+|                                            |                                 |
+|                                            |                                 |
+|                                            |                                 |
+|                                            |                                 |
