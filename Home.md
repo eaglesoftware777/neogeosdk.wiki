@@ -3,11 +3,11 @@ Welcome to the neogeosdk wiki!
 
 | Function                                                              | Description                                             | 
 | ----------------------------------------------------------------------|:-------------------------------------------------------:| 
-| void      vram_SCB1(uint16_t *,uint16_t *,uint8_t)                    | set SCB1 sprite param                                   | 
-| uint16_t  setSCB2(uint16_t,uint16_t)                                  | set SCB2 sprite param                                   |
-| uint16_t  setSCB3(uint16_t,uint16_t,uint16_t)                         | set SCB3 sprite param                                   |  
-| uint16_t  setSCB4(uint16_t)                                           | set SCB4 sprite param                                   |
-| void  setBACKDROP(uint16_t)                                           | set current backdrop                                    |
+| void      vram_SCB1(uint16_t *,uint16_t *,uint8_t)                    | set SCB1 sprite param (set sprite tiles,palette,flags)  | 
+| uint16_t  setSCB2(uint16_t,uint16_t)                                  | set SCB2 sprite param (set sprite shrink values H/V)    |
+| uint16_t  setSCB3(uint16_t,uint16_t,uint16_t)                         | set SCB3 sprite param (set sprite Y positions,flags)    |  
+| uint16_t  setSCB4(uint16_t)                                           | set SCB4 sprite param (set sprite X positions)          |
+| void  setBACKDROP(uint16_t)                                           | set current backdrop color                              |
 | void load_palettes(uint16_t*, uint16_t*)                              | load palette to palettes offset                         |
 | void vram_init(uint16_t,uint16_t)                                     | init VRAM                                               |
 | void setpal(uint16_t *,uint16_t ...)                                  | define palette                                          |
@@ -29,7 +29,7 @@ Welcome to the neogeosdk wiki!
 | int  read_p1credit(void)                                              | read P1 Credits                                         |
 | void display_digit(uint16_t, uint16_t,uint32_t,short,uint16_t)        | display a numerical digit on fix area                   |
 | void vram_sfix(uint16_t,uint16_t,uint16_t)                            | write to sfix VRAM                                      |
-| void playSoundtest(uint16_t)                                          | Play sound index via driver command 0x07                |
+| void playSoundtest(uint16_t)                                          | play sound index via driver command 0x07                |
 | void isZ80Ready(void)                                                 | check if Z80 communication is ready                     |
 | void sleep1FFF(void)                                                  | loop 0x1FFF                                             |
 | void kickWatchDog(void)                                               | kick watchdog                                           |
