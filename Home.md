@@ -29,7 +29,7 @@ Welcome to the neogeosdk wiki!
 | int  read_p1credit(void)                                              | read P1 Credits                                         |
 | void display_digit(uint16_t, uint16_t,uint32_t,short,uint16_t)        | display a numerical digit on fix area                   |
 | void vram_sfix(uint16_t,uint16_t,uint16_t)                            | write to sfix VRAM                                      |
-| void playSoundtest(uint16_t)                                          | play sound index via driver command 0x07                |
+| void playSoundtest(uint16_t)                                          | play sound index via driver command                     |
 | void isZ80Ready(void)                                                 | check if Z80 communication is ready                     |
 | void sleep1FFF(void)                                                  | loop 0x1FFF                                             |
 | void kickWatchDog(void)                                               | kick watchdog                                           |
