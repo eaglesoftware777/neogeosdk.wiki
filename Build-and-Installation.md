@@ -3,6 +3,11 @@
 This page documents the current repository layout, install requirements, `SDKHOME`
 usage, and the default versus experimental sound-driver build paths.
 
+The Neo Geo is a hardware-first SNK platform built around a 68000 main CPU, a
+Z80 sound subsystem, and the YM2610. This SDK follows that model closely. It is
+meant for self-made games, demos, and homebrew projects that want low-level Neo
+Geo development with modern build tooling rather than a large abstraction layer.
+
 ## SDKHOME Layout
 
 Both makefiles expect `SDKHOME` to point to the directory that contains both
@@ -25,8 +30,8 @@ export SDKHOME=/mnt/c/neogeo
 ```
 
 ```bat
-set SDKHOME=C:\neogeo
-set SDKHOME=D:\sdkroot
+set SDKHOME=D:\projects\arcade
+set SDKHOME=E:\homebrew\snk
 ```
 
 ## Linux
@@ -35,12 +40,35 @@ Install the base packages:
 
 ```bash
 sudo apt-get update
-sudo apt-get install mame srecord cmake build-essential python3 python3-pip python3-numpy python3-pil sqlite3
-pip3 install pypng
+sudo apt-get install git mame srecord cmake build-essential python3 python3-pip python3-numpy python3-pil sqlite3 sox
+python3 -m pip install --user pypng
 ```
 
-Install `wla-z80` and `wlalink`, then place the Linux `x-tools/` bundle next to the
-repository checkout.
+Install `wla-z80` and `wlalink`:
+
+```bash
+git clone https://github.com/vhelin/wla-dx.git
+cd wla-dx
+cmake -S . -B build
+cmake --build build -j
+sudo cp build/binaries/wla-z80 build/binaries/wlalink /usr/local/bin/
+```
+
+Install the Linux 68000 cross compiler by extracting `x-tools.tar` from the
+project release page so that `x-tools/` lands next to the repository checkout:
+
+```bash
+mkdir -p $HOME/neogeo
+cd $HOME/neogeo
+curl -L -o x-tools.tar https://github.com/eaglesoftware777/neogeosdk/releases/download/v1.2.0/x-tools.tar
+tar -xf x-tools.tar
+```
+
+Verify:
+
+```bash
+$HOME/neogeo/x-tools/m68k-unknown-elf/bin/m68k-unknown-elf-gcc --version
+```
 
 Typical layout:
 
@@ -70,6 +98,24 @@ WSL should use:
 
 Do not point the WSL build at the Windows SysGCC tree.
 
+Typical WSL setup:
+
+```bash
+sudo apt-get update
+sudo apt-get install git mame srecord cmake build-essential python3 python3-pip python3-numpy python3-pil sqlite3
+python3 -m pip install --user pypng
+
+mkdir -p $HOME/neogeo
+cd $HOME/neogeo
+git clone https://github.com/eaglesoftware777/neogeosdk.git
+curl -L -o x-tools.tar https://github.com/eaglesoftware777/neogeosdk/releases/download/v1.2.0/x-tools.tar
+tar -xf x-tools.tar
+
+export SDKHOME=$HOME/neogeo
+cd $SDKHOME/neogeosdk
+make all
+```
+
 If the checkout lives on `/mnt/c/...`, the rule is still the same:
 
 ```bash
@@ -80,18 +126,22 @@ make sound
 
 ## Native Windows
 
-Expected layout:
+Recommended layout:
 
 ```text
-C:\neogeo\neogeosdk
-C:\neogeo\x-tools
+<sdk root>\neogeosdk
+<sdk root>\x-tools
 ```
 
-The Win32 makefile assumes SysGCC `m68k-elf` tools under:
+The Win32 makefile accepts a configurable `M68K_ELF_ROOT`. The tested default is a
+SysGCC-style layout:
 
 - `C:\SysGCC\m68k-elf\bin\m68k-elf-gcc.exe`
 - `C:\SysGCC\m68k-elf\bin\m68k-elf-ld.exe`
 - `C:\SysGCC\m68k-elf\bin\m68k-elf-objcopy.exe`
+
+Install Python from python.org or the Microsoft Store so the `py` launcher is
+available.
 
 Install Python packages:
 
@@ -99,10 +149,40 @@ Install Python packages:
 py -m pip install numpy pillow pypng
 ```
 
+Install a Windows `m68k-elf` GCC toolchain such as a SysGCC-style package, then
+verify:
+
+```bat
+C:\path\to\m68k-elf\bin\m68k-elf-gcc.exe --version
+```
+
+If your toolchain is not under `C:\SysGCC\m68k-elf`, pass its root to `make`:
+
+```bat
+make -f MakefileWin32.mak M68K_ELF_ROOT=D:\toolchains\m68k-elf all
+```
+
+The Windows build also requires:
+
+- GNU Make
+- `wla-z80`
+- `wlalink`
+- MAME
+- optional `sox`
+
+Verify the core Windows tools:
+
+```bat
+make --version
+wla-z80 --version
+wlalink --version
+mame -help
+```
+
 Build:
 
 ```bat
-set SDKHOME=C:\neogeo
+set SDKHOME=D:\projects\arcade
 make -f MakefileWin32.mak all
 ```
 
