@@ -1,37 +1,44 @@
-Welcome to the neogeosdk wiki!
+# Neo Geo SDK Wiki
 
+This wiki is the high-level entry point for the 68000-side SDK and the current YM2610 sound stack.
 
-| Function                                                              | Description                                             | 
-| ----------------------------------------------------------------------|:-------------------------------------------------------:| 
-| void      vram_SCB1(uint16_t *,uint16_t *,uint8_t)                    | set SCB1 sprite param (set sprite tiles,palette,flags)  | 
-| uint16_t  setSCB2(uint16_t,uint16_t)                                  | set SCB2 sprite param (set sprite shrink values H/V)    |
-| uint16_t  setSCB3(uint16_t,uint16_t,uint16_t)                         | set SCB3 sprite param (set sprite Y positions,flags)    |  
-| uint16_t  setSCB4(uint16_t)                                           | set SCB4 sprite param (set sprite X positions)          |
-| void  setBACKDROP(uint16_t)                                           | set current backdrop color                              |
-| void load_palettes(uint16_t*, uint16_t*)                              | load palette to palettes offset                         |
-| void vram_init(uint16_t,uint16_t)                                     | init VRAM                                               |
-| void setpal(uint16_t *,uint16_t ...)                                  | define palette                                          |
-| void vram_sfix(uint16_t,uint16_t,uint16_t)                            | load sfix                                               |
-| void vram_sprite (uint16_t ,uint16_t  ,uint16_t ,uint16_t*, ...)      | load sprite on vram                                     |
-| void vram_sprite_mvx(uint16_t,uint16_t)                               | sprite move X                                           |
-| void vram_sprite_mvy(uint16_t,uint16_t)                               | sprite move Y                                           |
-| void mess_outtest(void)                                               | NeoGeo manual messout function example test             |
-| void fixtext_out(uint16_t, uint16_t,char *,short)                     | text out on fix area                                    |
-| void setBIOSMESSBusy(void)                                            | set BIOSMESS flag busy                                  |
-| void setBIOSMESSReady(void)                                           | set BIOSMESS flag ready                                 |
-| void clearFix(void)                                                   | clear fix data from screen area                         |
-| void clearSprs(void)                                                  | clear sprites from screen  area                         |
-| void cyclexms(int)                                                    | cycle for n ms                                          |
-| void waitVbl(void)                                                    | wait for VBL event                                      |
-| void playSoundtest(uint16_t)                                          | play sound                                              |
-| void fix_svalue1(uint16_t, uint16_t,uint16_t,short,uint16_t)          | write value to fix VRAM                                 |
-| void cycle1s(void)                                                    |  ~ 1 second delay                                       |
-| int  read_p1credit(void)                                              | read P1 Credits                                         |
-| void display_digit(uint16_t, uint16_t,uint32_t,short,uint16_t)        | display a numerical digit on fix area                   |
-| void vram_sfix(uint16_t,uint16_t,uint16_t)                            | write to sfix VRAM                                      |
-| void playSoundtest(uint16_t)                                          | play sound index via driver command                     |
-| void isZ80Ready(void)                                                 | check if Z80 communication is ready                     |
-| void sleep1FFF(void)                                                  | loop 0x1FFF                                             |
-| void kickWatchDog(void)                                               | kick watchdog                                           |
+## Main Pages
 
+- [[SDK-Library-Reference]]
+- [[Sound-System-Guide]]
 
+## Repository Links
+
+- Source repository: https://github.com/eaglesoftware777/neogeosdk
+- SDK header: https://github.com/eaglesoftware777/neogeosdk/blob/main/sdk/neogeo.h
+- SDK API guide: https://github.com/eaglesoftware777/neogeosdk/blob/main/SDK_API_GUIDE.md
+- Sound driver guide: https://github.com/eaglesoftware777/neogeosdk/blob/main/sound/SOUND_DRIVER_GUIDE.txt
+
+## SDK Structure
+
+- `sdk/neogeo.h` is the public 68000-side SDK header.
+- `sdk/neogeolib.c` contains the implementation of the graphics, FIX, timing, input, and sound helper functions.
+- `sdk/sound_ids.h` contains named music, SFX, FM, SSG, and voice cue IDs.
+- `sound/driver/driver.asm` is the authoritative playable YM2610 driver.
+- `sound/driver/driver.c` is the experimental C migration path for the Z80 driver.
+
+## Typical Workflow
+
+1. Initialize the runtime state.
+2. Clear FIX and sprite state.
+3. Load palettes and build sprite control block values.
+4. Upload sprite or FIX content.
+5. Initialize sound and trigger the desired music/effects.
+
+Minimal pattern:
+
+```c
+soundInit();
+clearSprs();
+clearFix();
+
+fixtext_out(10, 10, "INSERT COIN", 0);
+playSFX(SOUND_SFX_COIN_CHIME);
+```
+
+For the full call surface, use [[SDK-Library-Reference]].
