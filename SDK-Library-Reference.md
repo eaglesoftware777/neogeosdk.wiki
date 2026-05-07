@@ -2,6 +2,8 @@
 
 This page summarizes the public 68000-side SDK helpers declared in `sdk/neogeo.h`.
 
+For install, `SDKHOME`, WSL, and build-target usage, see [[Build-and-Installation]].
+
 ## Sprite Control Block Helpers
 
 Use these before `vram_sprite()` or the sprite move helpers.

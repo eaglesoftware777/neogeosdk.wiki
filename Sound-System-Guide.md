@@ -65,6 +65,19 @@ Named resource IDs live in:
 
 That file provides the canonical track/sample constants used by the demo code.
 
+## Build Modes
+
+- `make m1rom` builds the authoritative ASM runtime from `sound/driver/driver.asm`
+- `make m1rom USE_Z80C=1` compiles the experimental C path while still linking the
+  final playable M1 from `driver.asm`
+- `make m1rom-c` links the experimental C runtime path
+- `make compare-driver` builds both paths and compares them
+
+On Windows, use the same target names with `-f MakefileWin32.mak`.
+
+`sox` is optional for `make samples`; if it is missing, the build falls back to
+`sound/tools/wav_to_raw_pcm.py`.
+
 ## Detailed Driver Reference
 
 The full command map, valid argument ranges, MML directives, FM track flow, and ADPCM layout are documented in the repository here:

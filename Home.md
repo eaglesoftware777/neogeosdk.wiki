@@ -4,6 +4,7 @@ This wiki is the high-level entry point for the 68000-side SDK and the current Y
 
 ## Main Pages
 
+- [[Build-and-Installation]]
 - [[SDK-Library-Reference]]
 - [[Sound-System-Guide]]
 
@@ -13,6 +14,7 @@ This wiki is the high-level entry point for the 68000-side SDK and the current Y
 - SDK header: https://github.com/eaglesoftware777/neogeosdk/blob/main/sdk/neogeo.h
 - SDK API guide: https://github.com/eaglesoftware777/neogeosdk/blob/main/SDK_API_GUIDE.md
 - Sound driver guide: https://github.com/eaglesoftware777/neogeosdk/blob/main/sound/SOUND_DRIVER_GUIDE.txt
+- Changelog: https://github.com/eaglesoftware777/neogeosdk/blob/main/CHANGELOG.md
 
 ## SDK Structure
 
@@ -42,3 +44,4 @@ playSFX(SOUND_SFX_COIN_CHIME);
 ```
 
 For the full call surface, use [[SDK-Library-Reference]].
+For environment setup and build targets, use [[Build-and-Installation]].
