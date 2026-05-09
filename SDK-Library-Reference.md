@@ -86,6 +86,39 @@ The sound API is grouped separately because it maps onto the YM2610 Z80 driver.
 
 For argument ranges, track IDs, and command behavior, use [[Sound-System-Guide]].
 
+Current shipped helper behavior:
+
+- `soundPlayTitleMusic(track)` resets the scene, plays the title gong, then starts the direct ADPCM-B title theme
+- `soundPlayGameLoop(track)` resets the scene and selects the direct ADPCM-B stage or ending bed
+- `playMusic(track)` remains the explicit path when you want the MML/SSG music engine directly
+
+## Functional Runtime Layer Summary
+
+The repository also includes a reusable runtime layer under `sdk/ng_*`.
+
+Primary entry header:
+
+```c
+#include "sdk/ng_runtime.h"
+```
+
+Core calls:
+
+- `game_runtime_init()`
+- `game_interupt()`
+- `game_interupt_set_hooks(...)`
+- `chars_add(...)`
+- `actions_register(...)`
+- `char_action(...)`
+- `game_events_send(...)`
+- `timer_start(...)`
+- `progress_start(...)`
+- `status_set(...)`
+- `prop_set(...)`
+- `border_constraints_load(...)`
+
+For the full module overview, use [[Runtime-Layer]].
+
 ## Typical Call Patterns
 
 ### One-time startup
@@ -112,4 +145,15 @@ vram_sprite_mvx(vram_offset, setSCB4(x + 8));
 ```c
 fixtext_out(10, 10, "INSERT COIN", 0);
 display_digit(20, 15, score, 0, 48);
+```
+
+### Runtime-layer frame loop
+
+```c
+game_runtime_init();
+
+while (1) {
+    waitVbl();
+    game_interupt();
+}
 ```

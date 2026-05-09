@@ -44,17 +44,19 @@ The SDK uses a custom Z80-side YM2610 driver with 68000 wrappers in `sdk/neogeol
 - `soundPlayTitleMusic(music_track)`
 - `soundPlayGameLoop(music_track)`
 
+Current shipped helper behavior:
+
+- `soundPlayTitleMusic()` resets the scene, plays the title gong, then starts ADPCM-B bed 0
+- `soundPlayGameLoop()` resets the scene and selects:
+  - `0` = stage loop 1
+  - `1` = stage loop 2
+  - `2` = ending / results
+
 ## Recommended Scene Pattern
 
 ```c
-soundSceneReset();
-soundSetADPCMAVolume(0x34);
-soundSetADPCMBVolume(0xB8);
-soundSetSSGVolume(0x08);
-
-playSFX(SOUND_SFX_COIN_CHIME);
-playMusic(SOUND_MUSIC_SAMURAI_GAME_LOOP);
-playFMTrack(SOUND_FM_SAMURAI_MINOR);
+soundPlayTitleMusic(0);
+soundPlayGameLoop(SOUND_MUSIC_SAMURAI_GAME_LOOP);
 ```
 
 ## Resource IDs
@@ -64,6 +66,13 @@ Named resource IDs live in:
 - `sdk/sound_ids.h`
 
 That file provides the canonical track/sample constants used by the demo code.
+
+Current ADPCM-B bed mapping:
+
+- `SOUND_BED_TITLE_THEME = 0`
+- `SOUND_BED_STAGE_ONE = 1`
+- `SOUND_BED_STAGE_TWO = 2`
+- `SOUND_BED_ENDING_THEME = 3`
 
 ## Build Modes
 
@@ -75,8 +84,8 @@ That file provides the canonical track/sample constants used by the demo code.
 
 On Windows, use the same target names with `-f MakefileWin32.mak`.
 
-`sox` is optional for `make samples`; if it is missing, the build falls back to
-`sound/tools/wav_to_raw_pcm.py`.
+`make samples` uses the bundled Python WAV converter by default. Set `SOX=...`
+only when you explicitly want the SoX path.
 
 ## Detailed Driver Reference
 

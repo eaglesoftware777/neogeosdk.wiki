@@ -190,9 +190,12 @@ make -f MakefileWin32.mak all
 
 `sox` is optional on both Linux and Windows.
 
-If `sox` is present, `make samples` uses it. If `sox` is missing, the build falls
-back to `sound/tools/wav_to_raw_pcm.py`. No separate Python `sox` module is
-required.
+`make samples` uses the bundled Python WAV converter by default on both Linux and
+Windows.
+
+Set `SOX=/path/to/sox` only when you explicitly want the SoX conversion path.
+
+No separate Python `sox` module is required.
 
 ## Key Targets
 
@@ -208,6 +211,17 @@ make compare-driver  : compare ASM and C M1 outputs
 ```
 
 On Windows, use the same target names with `-f MakefileWin32.mak`.
+
+## Runtime Layer Integration
+
+The repository contains `sdk/ng_*` runtime-layer modules and the linker scripts
+already reserve `runtime_bss` for `out/ng_*0.o`, but the default makefiles do
+not compile those files automatically yet.
+
+For the current integration path, use:
+
+- [[Runtime-Layer]]
+- https://github.com/eaglesoftware777/neogeosdk/blob/main/docs/MAKEFILE_INTEGRATION.md
 
 ## Default vs Experimental Sound Driver
 
