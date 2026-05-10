@@ -208,20 +208,83 @@ make sfix            : rebuild S1 FIX ROM
 make m1rom           : authoritative ASM sound-driver build
 make m1rom-c         : experimental C-linked sound-driver build
 make compare-driver  : compare ASM and C M1 outputs
+make debug-build     : build P1 with debug symbols and linker map
+make debug-artifacts : write size, symbols, readelf, map, and disassembly files
+make gdb-trace       : generate dump/gdb_trace.txt from a batch GDB script
+make gdb             : open GDB on out/game
+make gdb-remote      : open GDB and connect to GDB_REMOTE=host:port
 ```
 
 On Windows, use the same target names with `-f MakefileWin32.mak`.
 
-## Runtime Layer Integration
+## Debug and Trace Builds
 
-The repository contains `sdk/ng_*` runtime-layer modules and the linker scripts
-already reserve `runtime_bss` for `out/ng_*0.o`, but the default makefiles do
-not compile those files automatically yet.
+Linux:
+
+```bash
+make debug-build
+make debug-artifacts
+make gdb-trace
+make gdb
+make gdb-remote GDB_REMOTE=localhost:1234
+```
+
+Windows:
+
+```bat
+make -f MakefileWin32.mak debug-build
+make -f MakefileWin32.mak debug-artifacts
+make -f MakefileWin32.mak gdb-trace
+```
+
+Generated debug files:
+
+- `dump/game.size.txt`
+- `dump/game.sym`
+- `dump/game.readelf`
+- `dump/game.debug.dump`
+- `dump/game.map`
+- `dump/gdb_trace.gdb`
+- `dump/gdb_trace.txt`
+
+If the bundled cross-GDB cannot start because of host library dependencies,
+override it:
+
+```bash
+make gdb-trace GDB=/path/to/m68k-gdb
+```
+
+The P1 build crops the linked program to the full 512 KB program ROM window
+before byte swap and padding. This avoids truncating larger 68000 builds at 128 KB.
+
+## Game Engine Integration
+
+The repository contains `sdk/ng_*` game-engine modules, and the default
+makefiles already compile and link them into the 68000 game binary.
+
+The linker scripts reserve `game_engine_bss` for the engine state objects.
+
+The current default module set includes level/camera, FIX cache, sprite groups,
+actions, characters, NPCs, physics, border constraints, events, timers, status,
+progress, and properties.
 
 For the current integration path, use:
 
-- [[Runtime-Layer]]
+- [[Game-Engine-Layer]]
 - https://github.com/eaglesoftware777/neogeosdk/blob/main/docs/MAKEFILE_INTEGRATION.md
+
+## Artbox Integration
+
+Artbox is rule-driven through `artbox/assets.cfg`.
+
+Important generated files:
+
+- `artbox/assets_manifest.json`
+- `artbox/out.srt`
+- `artbox/sprite_meta.h`
+- `artbox/screens.c`
+
+Use [[Artbox-Graphics-Pipeline]] for the current category and naming rules.
 
 ## Default vs Experimental Sound Driver
 

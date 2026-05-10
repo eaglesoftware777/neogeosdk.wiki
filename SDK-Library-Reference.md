@@ -92,24 +92,30 @@ Current shipped helper behavior:
 - `soundPlayGameLoop(track)` resets the scene and selects the direct ADPCM-B stage or ending bed
 - `playMusic(track)` remains the explicit path when you want the MML/SSG music engine directly
 
-## Functional Runtime Layer Summary
+## 2D Game Engine Layer Summary
 
-The repository also includes a reusable runtime layer under `sdk/ng_*`.
+The repository also includes a reusable game engine layer under `sdk/ng_*`.
 
 Primary entry header:
 
 ```c
-#include "sdk/ng_runtime.h"
+#include "sdk/ng_game_engine.h"
 ```
 
 Core calls:
 
-- `game_runtime_init()`
-- `game_interupt()`
-- `game_interupt_set_hooks(...)`
+- `game_engine_init()`
+- `game_engine_frame()`
+- `game_engine_set_hooks(...)`
 - `chars_add(...)`
 - `actions_register(...)`
 - `char_action(...)`
+- `level_set_world_bounds(...)`
+- `level_set_camera(...)`
+- `level_camera_joystick(...)`
+- `ng_fix_puts(...)`
+- `npc_spawn(...)`
+- `physics_attach(...)`
 - `game_events_send(...)`
 - `timer_start(...)`
 - `progress_start(...)`
@@ -117,7 +123,40 @@ Core calls:
 - `prop_set(...)`
 - `border_constraints_load(...)`
 
-For the full module overview, use [[Runtime-Layer]].
+For the full module overview, use [[Game-Engine-Layer]].
+
+## Debug Build Outputs
+
+Use [[Build-and-Installation]] for setup. The debug build targets generate:
+
+- `dump/game.size.txt`
+- `dump/game.sym`
+- `dump/game.readelf`
+- `dump/game.debug.dump`
+- `dump/game.map`
+- `dump/gdb_trace.gdb`
+- `dump/gdb_trace.txt`
+
+## Artbox Asset Categories
+
+The Artbox pipeline now writes gameplay categories into
+`artbox/assets_manifest.json` and generated `artbox/sprite_meta.h`.
+
+Generated category constants:
+
+- `NG_ASSET_CATEGORY_BACKGROUND`
+- `NG_ASSET_CATEGORY_MAIN_CHARACTER`
+- `NG_ASSET_CATEGORY_OPPONENT`
+- `NG_ASSET_CATEGORY_NPC`
+
+Default filename rules:
+
+- `background_*.png` and `zz_npc_forest_alley.png` are backgrounds
+- `sprite_*.png` are main-character frames
+- `opponent_*.png` are opponent frames
+- `z_npc_*.png` are NPC frames
+
+For rule details, use [[Artbox-Graphics-Pipeline]].
 
 ## Typical Call Patterns
 
@@ -147,13 +186,13 @@ fixtext_out(10, 10, "INSERT COIN", 0);
 display_digit(20, 15, score, 0, 48);
 ```
 
-### Runtime-layer frame loop
+### Game-engine frame loop
 
 ```c
-game_runtime_init();
+game_engine_init();
 
 while (1) {
     waitVbl();
-    game_interupt();
+    game_engine_frame();
 }
 ```
