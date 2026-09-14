@@ -1,95 +1,74 @@
 # Sound System Guide
 
-The SDK uses a custom Z80-side YM2610 driver with 68000 wrappers in `sdk/neogeolib.c` and public declarations in `sdk/neogeo.h`.
+**v1.7.0** uses the default `sound/driver/driver.asm` runtime, with 68000
+wrappers in `sdk/neogeolib.c` and declarations in `sdk/neogeo.h`.
+This release publication does not modify the sound engine or rebuild the ROMs.
 
-## Sound Layers
+## Sound Sources
 
-- ADPCM-A: short effects and voice cues
-- ADPCM-B: longer backing beds and ambience
-- SSG: square-wave sequencing
-- FM: patch-based tone sequencing
+- ADPCM-A: six sample channels for effects, percussion, and short voice cues.
+- ADPCM-B: one variable-rate V-ROM sample channel for longer beds and speech.
+- SSG: three tone channels plus shared noise/envelope resources.
+- FM: four four-operator channels with compiled tracks and patch banks.
 
-## High-Level 68000 API
+ADPCM-A and ADPCM-B use different Yamaha encodings. Use the SDK's conversion
+and V-ROM tools, not arbitrary files from a generic ADPCM encoder.
 
-### Core control
+## Safe Call Patterns
 
-- `soundInit()`
-- `soundReset()`
-- `soundStopAll()`
-- `soundStopMusic()`
-- `soundCancelFade()`
-- `soundSceneReset()`
-
-### Playback
-
-- `playMusic(track)`
-- `playSFX(sample)`
-- `playSFXB(sample)`
-- `playFMTrack(track)`
-- `playSSGTrack(track)`
-- `playVoiceCue(cue)`
-
-### Mix and timing
-
-- `soundSetTempo(tempo)`
-- `soundSetADPCMAVolume(volume)`
-- `soundSetADPCMBVolume(volume)`
-- `soundSetSSGVolume(volume)`
-- `soundSetFMVolume(volume)`
-- `soundApplyMix(adpcma_vol, adpcmb_vol, ssg_vol, fm_vol)`
-
-### Scene helpers
-
-- `soundPlayDemoFM(fm_track)`
-- `soundPlayTitleMusic(music_track)`
-- `soundPlayGameLoop(music_track)`
-
-Current shipped helper behavior:
-
-- `soundPlayTitleMusic()` resets the scene, plays the title gong, then starts ADPCM-B bed 0
-- `soundPlayGameLoop()` resets the scene and selects:
-  - `0` = stage loop 1
-  - `1` = stage loop 2
-  - `2` = ending / results
-
-## Recommended Scene Pattern
+Initialize sound once through normal game startup. For scene changes use an
+explicit stop/reset policy; do not reset or retrigger a music bed every frame.
 
 ```c
-soundPlayTitleMusic(0);
-soundPlayGameLoop(SOUND_MUSIC_SAMURAI_GAME_LOOP);
+soundSceneReset();
+playSFXB(SOUND_TRACK_B);
+playSFX(SOUND_SFX_1);
 ```
 
-## Resource IDs
+The sample constants are zero-based indices into the selected game's tables.
+They are not raw sound command bytes. Include `sdk/neogeo.h` and
+`sdk/sound_ids.h`.
 
-Named resource IDs live in:
+Useful API groups:
 
-- `sdk/sound_ids.h`
+- Start/stop: `soundInit`, `soundStopAll`, `soundStopMusic`, `soundSceneReset`.
+- Playback: `playMusic`, `playFMTrack`, `playSSGTrack`, `playSFX`, `playSFXB`.
+- Voices: `playVoiceCue` and the named cue helpers.
+- Mix: `soundApplyMix` and per-source volume controls.
+- Tempo: `soundFMSetBPM` and `soundSSGSetBPM` accept 1..255 BPM.
+  The older `soundSetTempo` is a different control; do not treat it as the BPM API.
+- Loop policy: `soundSetADPCMBLoop` configures repeat for the next B sample start.
 
-That file provides the canonical track/sample constants used by the demo code.
+## Scene Helper Semantics
 
-Current ADPCM-B bed mapping:
+`soundPlayTitleMusic(track)` currently ignores its argument, resets the scene,
+plays ADPCM-A sample 3, and starts `SOUND_TRACK_A`.
 
-- `SOUND_BED_TITLE_THEME = 0`
-- `SOUND_BED_STAGE_ONE = 1`
-- `SOUND_BED_STAGE_TWO = 2`
-- `SOUND_BED_ENDING_THEME = 3`
+`soundPlayGameLoop(track)` selects an eight-entry pool with `track & 7`:
+A, B, C, D, F, G, H, I. Track E is reserved for the eyecatcher and is available
+through `playSFXB(SOUND_TRACK_E)`. This helper sets FM/SSG volumes to zero;
+use an explicit mix when layering synthesized tracks.
 
-## Build Modes
+Use [the implementation](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/sdk/neogeolib.c) and
+[driver guide](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/sound/SOUND_DRIVER_GUIDE.txt) for exact stop/fade semantics,
+volume ranges, register commands, and per-game sample maps.
 
-- `make m1rom` builds the authoritative ASM runtime from `sound/driver/driver.asm`
-- `make m1rom USE_Z80C=1` compiles the experimental C path while still linking the
-  final playable M1 from `driver.asm`
-- `make m1rom-c` links the experimental C runtime path
-- `make compare-driver` builds both paths and compares them
+## Build and Audition
 
-On Windows, use the same target names with `-f MakefileWin32.mak`.
+```sh
+make GAME=demo sound
+make GAME=demo m1rom-asm
+make GAME=demo m1rom-c
+make GAME=demo compare-driver
+```
 
-`make samples` uses the bundled Python WAV converter by default. Set `SOX=...`
-only when you explicitly want the SoX path.
+Use `-f MakefileWin32.mak` on Windows. The ASM path is the default;
+`m1rom-c` explicitly links the experimental C driver. `USE_Z80C=1` alone
+compiles the comparison path but retains the ASM driver unless C linking is enabled.
 
-## Detailed Driver Reference
+Sample conversion uses Python by default. SoX is optional and explicitly selected.
+Always build M1 and V-ROM from matching sample tables.
 
-The full command map, valid argument ranges, MML directives, FM track flow, and ADPCM layout are documented in the repository here:
-
-- https://github.com/eaglesoftware777/neogeosdk/blob/main/sound/SOUND_DRIVER_GUIDE.txt
-- https://github.com/eaglesoftware777/neogeosdk/blob/main/sound/driver/readme
+[[Desktop-Studios]] covers Sound Studio, FM patches, SSG presets, MML, and sample
+auditions. The desktop synthesizer is an approximate preview, not proof of
+cycle-accurate playback. Validate the compiled ROM pair in MAME or on hardware.

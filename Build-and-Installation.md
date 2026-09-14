@@ -1,317 +1,134 @@
 # Build and Installation
 
-This page documents the current repository layout, install requirements, `SDKHOME`
-usage, and the default versus experimental sound-driver build paths.
+**Release: v1.7.0.** For a prebuilt demo, use [[Release-v1.7.0]]; no compiler is
+needed. This page covers building from source.
 
-The Neo Geo is a hardware-first SNK platform built around a 68000 main CPU, a
-Z80 sound subsystem, and the YM2610. This SDK follows that model closely. It is
-meant for self-made games, demos, and homebrew projects that want low-level Neo
-Geo development with modern build tooling rather than a large abstraction layer.
+## Checkout and SDKHOME
 
-## SDKHOME Layout
+Clone the repository wherever you keep your projects. Check out `v1.7.0` in
+a clean release checkout. There is no required Windows drive or clone path.
 
-Both makefiles expect `SDKHOME` to point to the directory that contains both
-`neogeosdk/` and `x-tools/`.
+When unset, `SDKHOME` defaults to the parent of the checkout. Put extracted
+toolchains alongside it:
 
 ```text
-SDKHOME/
-  neogeosdk/
-  x-tools/
+<parent>/
+  <checkout>/
+  x-tools-v3/          Linux/WSL
+  x-tools-v3-win/      native Windows
 ```
 
-If `SDKHOME` is unset, both makefiles default to the parent directory of the
-repository checkout.
+Set `SDKHOME` to that parent if using another layout. Linux prefers v3, then
+installed v2 and legacy x-tools. Windows prefers v3-win, then v2-win, then
+the existing SysGCC-style fallback. Do not use Windows .exe tools for a Linux build.
 
-Examples:
+## Linux and WSL
 
-```bash
-export SDKHOME=$HOME/neogeo
-export SDKHOME=/mnt/c/neogeo
-```
+Install system dependencies on Ubuntu/Debian:
 
-```bat
-set SDKHOME=D:\projects\arcade
-set SDKHOME=E:\homebrew\snk
-```
-
-## Linux
-
-Install the base packages:
-
-```bash
+```sh
 sudo apt-get update
-sudo apt-get install git mame srecord cmake build-essential python3 python3-pip python3-numpy python3-pil sqlite3 sox
-python3 -m pip install --user pypng
+sudo apt-get install git build-essential cmake srecord sqlite3 mame python3 python3-pip python3-venv
 ```
 
-Install `wla-z80` and `wlalink`:
+From the checkout, create an isolated Python environment:
 
-```bash
-git clone https://github.com/vhelin/wla-dx.git
-cd wla-dx
-cmake -S . -B build
-cmake --build build -j
-sudo cp build/binaries/wla-z80 build/binaries/wlalink /usr/local/bin/
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install numpy Pillow pypng
+python3 -c "import numpy, PIL, png; print('Build dependencies OK')"
 ```
 
-Install the Linux 68000 cross compiler by extracting `x-tools.tar` from the
-project release page so that `x-tools/` lands next to the repository checkout:
+For the desktop studios, also install `PyQt6 scipy` in this environment.
+Use Linux `python3`, `wla-z80`, `wlalink`, and MAME under WSL.
+See the [dependency guide](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/docs/DEPENDENCIES.md) for WLA-DX installation.
 
-```bash
-mkdir -p $HOME/neogeo
-cd $HOME/neogeo
-curl -L -o x-tools.tar https://github.com/eaglesoftware777/neogeosdk/releases/download/v1.2.0/x-tools.tar
-tar -xf x-tools.tar
+Download `x-tools-v3.tar.xz` from the
+[release](https://github.com/eaglesoftware777/neogeosdk/releases/tag/v1.7.0),
+verify it with the attached toolchain `SHA256SUMS.txt`, and extract it into
+the parent directory. From the checkout with the default layout:
+
+```sh
+../x-tools-v3/m68k-unknown-elf/bin/m68k-unknown-elf-gcc --version
+make GAME=demo GAME_CFG_FILE=games/demo/game.cfg all
+make GAME=demo GAME_CFG_FILE=games/demo/game.cfg test
 ```
 
-Verify:
+MAME requires your separately supplied Neo Geo BIOS. WSL graphical sessions
+also need a working display/audio environment; see the
+[WSL setup notes](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/README.md#installation-on-wsl).
 
-```bash
-$HOME/neogeo/x-tools/m68k-unknown-elf/bin/m68k-unknown-elf-gcc --version
-```
+## Windows CMD
 
-Typical layout:
+Install GNU Make, Python with the `py` launcher, `wla-z80`/`wlalink`,
+and MAME. Extract the attached `x-tools-v3-win.zip` beside the checkout.
+Check its checksum with PowerShell `Get-FileHash -Algorithm SHA256`.
 
-```text
-$HOME/neogeo/neogeosdk
-$HOME/neogeo/x-tools
-```
-
-Build:
-
-```bash
-export SDKHOME=$HOME/neogeo
-cd $SDKHOME/neogeosdk
-make all
-make test
-```
-
-## WSL
-
-Use the Linux `Makefile`, not `MakefileWin32.mak`.
-
-WSL should use:
-
-- Linux `python3`
-- Linux `wla-z80` / `wlalink`
-- Linux `$(SDKHOME)/x-tools/...`
-
-Do not point the WSL build at the Windows SysGCC tree.
-
-Typical WSL setup:
-
-```bash
-sudo apt-get update
-sudo apt-get install git mame srecord cmake build-essential python3 python3-pip python3-numpy python3-pil sqlite3
-python3 -m pip install --user pypng
-
-mkdir -p $HOME/neogeo
-cd $HOME/neogeo
-git clone https://github.com/eaglesoftware777/neogeosdk.git
-curl -L -o x-tools.tar https://github.com/eaglesoftware777/neogeosdk/releases/download/v1.2.0/x-tools.tar
-tar -xf x-tools.tar
-
-export SDKHOME=$HOME/neogeo
-cd $SDKHOME/neogeosdk
-make all
-```
-
-If the checkout lives on `/mnt/c/...`, the rule is still the same:
-
-```bash
-export SDKHOME=/mnt/c/neogeo
-cd /mnt/c/neogeo/neogeosdk
-make sound
-```
-
-## Native Windows
-
-Recommended layout:
-
-```text
-<sdk root>\neogeosdk
-<sdk root>\x-tools
-```
-
-The Win32 makefile accepts a configurable `M68K_ELF_ROOT`. The tested default is a
-SysGCC-style layout:
-
-- `C:\SysGCC\m68k-elf\bin\m68k-elf-gcc.exe`
-- `C:\SysGCC\m68k-elf\bin\m68k-elf-ld.exe`
-- `C:\SysGCC\m68k-elf\bin\m68k-elf-objcopy.exe`
-
-Install Python from python.org or the Microsoft Store so the `py` launcher is
-available.
-
-Install Python packages:
+Use the same interpreter for package installation and builds:
 
 ```bat
-py -m pip install numpy pillow pypng
-```
-
-Install a Windows `m68k-elf` GCC toolchain such as a SysGCC-style package, then
-verify:
-
-```bat
-C:\path\to\m68k-elf\bin\m68k-elf-gcc.exe --version
-```
-
-If your toolchain is not under `C:\SysGCC\m68k-elf`, pass its root to `make`:
-
-```bat
-make -f MakefileWin32.mak M68K_ELF_ROOT=D:\toolchains\m68k-elf all
-```
-
-The Windows build also requires:
-
-- GNU Make
-- `wla-z80`
-- `wlalink`
-- MAME
-- optional `sox`
-
-Verify the core Windows tools:
-
-```bat
+py -0p
+py -m pip install --upgrade pip
+py -m pip install numpy Pillow pypng
+py -c "import numpy, PIL, png; print('Build dependencies OK')"
 make --version
 wla-z80 --version
 wlalink --version
-mame -help
+..\x-tools-v3-win\m68k-unknown-elf\bin\m68k-unknown-elf-gcc.exe --version
+make -f MakefileWin32.mak GAME=demo GAME_CFG_FILE=games/demo/game.cfg all
+make -f MakefileWin32.mak GAME=demo GAME_CFG_FILE=games/demo/game.cfg test
 ```
 
-Build:
+Do not substitute `pip` or `pip3` from a different Python installation.
+For desktop tools, add `py -m pip install PyQt6 scipy`.
+An existing custom compiler can be selected with `TOOLCHAIN=legacy` and
+`M68K_ELF_ROOT=<your toolchain root>`; see the
+[toolchain guide](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/docs/TOOLCHAIN.md).
 
-```bat
-set SDKHOME=D:\projects\arcade
-make -f MakefileWin32.mak all
+## Main Targets
+
+Run from the repository root, adding `-f MakefileWin32.mak` on Windows.
+
+| Target | Purpose |
+|---|---|
+| `make` / `make p1` | Build the 68000 program ROM |
+| `all` | Rebuild graphics, FIX, sound, and P1 |
+| `art` | Sprite/background C1 and C2 ROMs and generated metadata |
+| `sfix` | FIX S1 ROM |
+| `sound` | Samples, V-ROM, music/patch tables, and M1 |
+| `test` | Launch existing ROMs in MAME using the matching software list |
+| `clean` | Remove P1 and related program intermediates |
+| `clean-all` | Remove all generated build outputs; rebuild before testing |
+
+`samples` uses the bundled Python WAV conversion path by default.
+SoX is optional and must be selected explicitly with `SOX=...`.
+Installing a Python package named sox does not install the executable.
+
+## Sound Driver Selection
+
+```sh
+make GAME=demo m1rom
+make GAME=demo m1rom-asm
+make GAME=demo m1rom USE_Z80C=1
+make GAME=demo m1rom-c
+make GAME=demo compare-driver
 ```
 
-## Sound Build Notes
+- `m1rom`/`m1rom-asm`: default `sound/driver/driver.asm`.
+- `USE_Z80C=1` alone: compile the C path, but still link the playable ASM driver.
+- `m1rom-c`: explicitly link the experimental C driver.
+- `compare-driver`: build both for comparison; do not assume functional equivalence.
 
-`sox` is optional on both Linux and Windows.
+See [[Sound-System-Guide]] and the [sound documentation](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/docs/SOUND_DRIVER.md).
 
-`make samples` uses the bundled Python WAV converter by default on both Linux and
-Windows.
+## Debugging and Further Reading
 
-Set `SOX=/path/to/sox` only when you explicitly want the SoX conversion path.
+Use `debug-build`, `debug-artifacts`, `gdb`, and `gdb-remote` as described
+in the [GDB guide](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/docs/GDB_GUIDE.md). Offline GDB disassembly is distinct
+from a live emulator debug server.
 
-No separate Python `sox` module is required.
-
-## Key Targets
-
-```text
-make all             : art + sfix + sound + p1
-make sound           : samples + vrom + fmpatches + fm + mml + ssgconfig + ssg + m1rom
-make p1              : build only the 68000 game ROM
-make art             : rebuild sprite C ROMs
-make sfix            : rebuild S1 FIX ROM
-make m1rom           : authoritative ASM sound-driver build
-make m1rom-c         : experimental C-linked sound-driver build
-make compare-driver  : compare ASM and C M1 outputs
-make debug-build     : build P1 with debug symbols and linker map
-make debug-artifacts : write size, symbols, readelf, map, and disassembly files
-make gdb-trace       : generate dump/gdb_trace.txt from a batch GDB script
-make gdb             : open GDB on out/game
-make gdb-remote      : open GDB and connect to GDB_REMOTE=host:port
-```
-
-On Windows, use the same target names with `-f MakefileWin32.mak`.
-
-## Debug and Trace Builds
-
-Linux:
-
-```bash
-make debug-build
-make debug-artifacts
-make gdb-trace
-make gdb
-make gdb-remote GDB_REMOTE=localhost:1234
-```
-
-Windows:
-
-```bat
-make -f MakefileWin32.mak debug-build
-make -f MakefileWin32.mak debug-artifacts
-make -f MakefileWin32.mak gdb-trace
-```
-
-Generated debug files:
-
-- `dump/game.size.txt`
-- `dump/game.sym`
-- `dump/game.readelf`
-- `dump/game.debug.dump`
-- `dump/game.map`
-- `dump/gdb_trace.gdb`
-- `dump/gdb_trace.txt`
-
-If the bundled cross-GDB cannot start because of host library dependencies,
-override it:
-
-```bash
-make gdb-trace GDB=/path/to/m68k-gdb
-```
-
-The P1 build crops the linked program to the full 512 KB program ROM window
-before byte swap and padding. This avoids truncating larger 68000 builds at 128 KB.
-
-## Game Engine Integration
-
-The repository contains `sdk/ng_*` game-engine modules, and the default
-makefiles already compile and link them into the 68000 game binary.
-
-The linker scripts reserve `game_engine_bss` for the engine state objects.
-
-The current default module set includes level/camera, FIX cache, sprite groups,
-actions, characters, NPCs, physics, border constraints, events, timers, status,
-progress, and properties.
-
-For the current integration path, use:
-
-- [[Game-Engine-Layer]]
-- https://github.com/eaglesoftware777/neogeosdk/blob/main/docs/MAKEFILE_INTEGRATION.md
-
-## Artbox Integration
-
-Artbox is rule-driven through `artbox/assets.cfg`.
-
-Important generated files:
-
-- `artbox/assets_manifest.json`
-- `artbox/out.srt`
-- `artbox/sprite_meta.h`
-- `artbox/screens.c`
-
-Use [[Artbox-Graphics-Pipeline]] for the current category and naming rules.
-
-## Default vs Experimental Sound Driver
-
-- `sound/driver/driver.asm` is the authoritative playable sound runtime.
-- `sound/driver/driver.c` is the experimental migration path.
-
-Build modes:
-
-```bash
-make m1rom
-make m1rom USE_Z80C=1
-make m1rom-c
-make compare-driver
-```
-
-- `make m1rom` builds the default ASM runtime.
-- `make m1rom USE_Z80C=1` compiles the experimental C path while still linking the
-  final playable M1 from `driver.asm`.
-- `make m1rom-c` links the experimental C runtime into the output M1.
-
-## Release Assets
-
-The release page publishes:
-
-- a source snapshot
-- a ROM bundle
-- `x-tools.tar` for the Linux toolchain layout
-
-`x-tools.tar` stays on the release page, but it is not refreshed by every
-documentation or ROM-only update.
+- [Complete setup and dependency list](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/docs/DEPENDENCIES.md)
+- [Build rules and game integration](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/docs/MAKEFILE_INTEGRATION.md)
+- [Add a game](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/docs/ADDING_A_GAME.md)
+- [[Desktop-Studios]]

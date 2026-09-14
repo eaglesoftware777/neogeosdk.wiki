@@ -1,82 +1,44 @@
-# Neo Geo SDK Wiki
+# NeoGeoSDK Wiki
 
-This wiki is the high-level entry point for the 68000-side SDK and the current YM2610 sound stack.
+**NeoGeoSDK v1.7.0 - The 2D Engine Release**
 
-## Main Pages
+NeoGeoSDK is a C/C++ homebrew development environment for SNK Neo Geo hardware:
+68000 game code, the Z80/YM2610 sound subsystem, sprite and FIX graphics, and
+reusable 2D engine modules. The v1.7.0 release includes a 25-chapter showcase,
+six game projects, and project-aware Artbox Studio and Sound Studio.
 
-- [[Build-and-Installation]]
-- [[Game-Engine-Layer]]
-- [[Artbox-Graphics-Pipeline]]
-- [[SDK-Library-Reference]]
-- [[Sound-System-Guide]]
+## Start Here
 
-## Repository Links
+- [[Release-v1.7.0]]: release downloads and the ready-to-run demo ROM package (777).
+- [[Build-and-Installation]]: Linux, WSL, Windows, dependencies, and toolchains.
+- [[Desktop-Studios]]: graphics and sound authoring tools.
+- [[Game-Engine-Layer]]: characters, scenes, camera, physics, input, and rendering.
+- [[Artbox-Graphics-Pipeline]]: PNG sources, conversion rules, metadata, and ROMs.
+- [[SDK-Library-Reference]]: low-level graphics, FIX text, input, and sound calls.
+- [[Sound-System-Guide]]: driver APIs, sample formats, and build modes.
 
-- Source repository: https://github.com/eaglesoftware777/neogeosdk
-- SDK header: https://github.com/eaglesoftware777/neogeosdk/blob/main/sdk/neogeo.h
-- SDK API guide: https://github.com/eaglesoftware777/neogeosdk/blob/main/SDK_API_GUIDE.md
-- Game engine guide: https://github.com/eaglesoftware777/neogeosdk/blob/main/docs/GAME_ENGINE_LAYER.md
-- Artbox pipeline guide: https://github.com/eaglesoftware777/neogeosdk/blob/main/docs/ARTBOX_PIPELINE.md
-- Makefile integration note: https://github.com/eaglesoftware777/neogeosdk/blob/main/docs/MAKEFILE_INTEGRATION.md
-- Sound driver guide: https://github.com/eaglesoftware777/neogeosdk/blob/main/sound/SOUND_DRIVER_GUIDE.txt
-- Changelog: https://github.com/eaglesoftware777/neogeosdk/blob/main/CHANGELOG.md
+## Release Source
 
-## SDK Structure
+The [release page](https://github.com/eaglesoftware777/neogeosdk/releases/tag/v1.7.0)
+and [source tree](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0) follow the `v1.7.0` tag.
+Wiki reference links are pinned to that tag rather than to an older main branch.
 
-- `sdk/neogeo.h` is the public 68000-side SDK header.
-- `sdk/neogeolib.c` contains the implementation of the graphics, FIX, timing, input, and sound helper functions.
-- `sdk/sound_ids.h` contains named music, SFX, FM, SSG, and voice cue IDs.
-- `sdk/ng_*.h` and `sdk/ng_*.c` provide the 2D game engine layer.
-- `artbox/assets.cfg` controls PNG conversion modes and asset categories.
-- `artbox/sprite_meta.h` is generated metadata for sprite/background setup.
-- `sound/driver/driver.asm` is the authoritative playable YM2610 driver.
-- `sound/driver/driver.c` is the experimental C migration path for the Z80 driver.
+- [README and setup](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/README.md)
+- [Release notes](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/CHANGELOG.md)
+- [Demo chapters and controls](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/docs/DEMO_CHAPTERS.md)
+- [Game project layout](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/docs/GAMES.md)
+- [Programmer's manual](https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.0/docs/PROGRAMMERS_MANUAL.md)
 
-## Typical Workflow
+## Repository Layout
 
-1. Initialize the game engine state.
-2. Clear FIX and sprite state.
-3. Load palettes and build sprite control block values.
-4. Upload sprite or FIX content.
-5. Initialize sound and trigger the desired music/effects.
+- `sdk/neogeo.h`, `sdk/neogeolib.c`: low-level 68000 API.
+- `sdk/2d_engine/`: C engine and public C ABI.
+- `sdk/2d_engine_plus/`: C++ engine implementation and wrappers.
+- `games/<game>/game.mk`: game sources, ROM ID, and shared-asset selection.
+- `games/<game>/artbox/`: source art, rules, and generated metadata.
+- `games/<game>/sound/`: project audio, with shared/root fallbacks where configured.
+- `sound/driver/driver.asm`: default playable sound driver.
+- `sound/driver/driver.c`: experimental C sound-driver path.
+- `roms/<game>/`: generated ROMs; `hash_eagle/<game>/neogeo.xml`: matching MAME software list.
 
-Minimal pattern:
-
-```c
-soundInit();
-clearSprs();
-clearFix();
-
-fixtext_out(10, 10, "INSERT COIN", 0);
-playSFX(SOUND_SFX_COIN_CHIME);
-```
-
-Game-engine pattern:
-
-```c
-game_engine_init();
-
-while (1) {
-    waitVbl();
-    game_engine_frame();
-}
-```
-
-Current engine highlights:
-
-- world-space characters with camera-adjusted sprite drawing
-- horizontal, vertical, and both-axis camera scroll helpers
-- action scripts for input-driven idle, run, jump, hit, and attack states
-- NPC and opponent helpers built on the character pool
-- optional physics bodies, solids, and world-bound resolution
-
-Current debug support:
-
-- `make debug-build`
-- `make debug-artifacts`
-- `make gdb-trace`
-- `make gdb`
-- `make gdb-remote GDB_REMOTE=host:port`
-
-For the full call surface, use [[SDK-Library-Reference]].
-For environment setup and build targets, use [[Build-and-Installation]].
+Eagle Software: https://eaglesoftware.biz
